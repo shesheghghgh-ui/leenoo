@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas My Love Leen</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #05060a;
+      color: #e5e7eb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+    .title {
+      width: 100%;
+      text-align: center;
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: #f8fafc;
+      margin: 4px 0 8px;
+      font-weight: 700;
+    }
+    .title span { color: #fbbf24; margin: 0 6px; }
+    .meta {
+      width: min(520px, 94vw);
+      font-size: 11px;
+      line-height: 1.5;
+      color: rgba(148, 163, 184, 0.85);
+      margin-bottom: 6px;
+    }
+    .editor {
+      width: min(520px, 94vw);
+      background: #0a0d14;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 11px;
+    }
+    .editor-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: #0f131d;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+    }
+    .status { color: #34d399; }
+    .code {
+      padding: 9px 13px;
+      line-height: 1.5;
+      color: #94a3b8;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .kw { color: #c084fc; }
+    .fn { color: #60a5fa; }
+    .str { color: #fbbf24; }
+    .cm { color: #475569; }
+    .replay {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 11px;
+      cursor: pointer;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <button class="replay" id="replayBtn">Replay</button>
+  <div class="stage">
+    <canvas id="scene"></canvas>
+    <div class="title"><span>★</span>MERRY CHRISTMAS MY LOVE LEEN<span>★</span></div>
+    <div class="meta" id="meta">santa.ascii<br />sway +0.00 rad &nbsp;&nbsp; lights 0<br />letters 0</div>
+    <div class="editor">
+      <div class="editor-bar">
+        <span>santa_leen.js</span>
+        <span class="status">● running · 60</span>
+      </div>
+      <div class="code"><span class="kw">function</span> <span class="fn">startHolidayReel</span>() {
+  <span class="kw">const</span> to = <span class="str">'My Love Leen'</span>;
+  <span class="fn">emitGreeting</span>(<span class="str">'MERRY CHRISTMAS MY LOVE LEEN'</span>, to);
+  <span class="fn">loopAt60Fps</span>(renderSantaAscii, twinkleHolidayLights);
+}
+<span class="cm">// Crafted with code &amp; holiday cheer</span>
+<span class="fn">startHolidayReel</span>();</div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const metaEl = document.getElementById("meta");
+    const replayBtn = document.getElementById("replayBtn");
+
+    const RAMP = ".:-=+*#%@&W";
+    const LIGHT_COLORS = ["#ff595e", "#ffca3a", "#8ac926", "#38bdf8", "#f472b6"];
+
+    let cells = [];
+    let stars = [];
+    let startTime = performance.now();
+
+    function drawSantaHighRes(cols, rows) {
+      const off = document.createElement("canvas");
+      off.width = cols * 3;
+      off.height = rows * 3;
+      const o = off.getContext("2d");
+      o.scale(3, 3);
+
+      const cx = cols / 2;
+      const s = Math.min(cols, rows) / 100;
+
+      // 1. البدلة / الأكتاف الحمراء
+      o.fillStyle = "#b91c1c";
+      o.beginPath();
+      o.moveTo(cx - 44 * s, rows);
+      o.quadraticCurveTo(cx - 40 * s, rows * 0.73, cx - 12 * s, rows * 0.70);
+      o.lineTo(cx + 12 * s, rows * 0.70);
+      o.quadraticCurveTo(cx + 40 * s, rows * 0.73, cx + 44 * s, rows);
+      o.closePath();
+      o.fill();
+
+      // شريط فرو أبيض بالوسط
+      o.fillStyle = "#f1f5f9";
+      o.fillRect(cx - 5 * s, rows * 0.71, 10 * s, rows * 0.29);
+
+      // 2. اللحية الكاملة
+      o.fillStyle = "#e2e8f0";
+      o.beginPath();
+      o.ellipse(cx, rows * 0.63, 25 * s, 21 * s, 0, 0, Math.PI * 2);
+      o.fill();
+
+      // 3. الوجه
+      o.fillStyle = "#f3be9f";
+      o.beginPath();
+      o.ellipse(cx, rows * 0.45, 17 * s, 14 * s, 0, 0, Math.PI * 2);
+      o.fill();
+
+      // 4. الخدود
+      o.fillStyle = "#ee8b8b";
+      o.beginPath();
+      o.ellipse(cx - 10 * s, rows * 0.47, 3.6 * s, 2.4 * s, 0, 0, Math.PI * 2);
+      o.ellipse(cx + 10 * s, rows * 0.47, 3.6 * s, 2.4 * s, 0, 0, Math.PI * 2);
+      o.fill();
+
+      // 5. العيون
+      o.fillStyle = "#1e293b";
+      o.beginPath();
+      o.arc(cx - 6.5 * s, rows * 0.42, 2.1 * s, 0, Math.PI * 2);
+      o.arc(cx + 6.5 * s, rows * 0.42, 2.1 * s, 0, Math.PI * 2);
+      o.fill();
+
+      // 6. الأنف
+      o.fillStyle = "#dc2626";
+      o.beginPath();
+      o.arc(cx, rows * 0.47, 3.2 * s, 0, Math.PI * 2);
+      o.fill();
+
+      // 7. الشارب
+      o.fillStyle = "#f8fafc";
+      o.beginPath();
+      o.ellipse(cx - 6.5 * s, rows * 0.52, 7.5 * s, 3.2 * s, -0.22, 0, Math.PI * 2);
+      o.ellipse(cx + 6.5 * s, rows * 0.52, 7.5 * s, 3.2 * s, 0.22, 0, Math.PI * 2);
+      o.fill();
+
+      // 8. الطاقية المائلة (مفصولة بوضوح عن الوجه)
+      o.fillStyle = "#dc2626";
+      o.beginPath();
+      o.moveTo(cx - 21 * s, rows * 0.34);
+      o.bezierCurveTo(cx - 16 * s, rows * 0.08, cx + 10 * s, rows * 0.04, cx + 28 * s, rows * 0.19);
+      o.lineTo(cx + 20 * s, rows * 0.34);
+      o.closePath();
+      o.fill();
+
+      // حافة الفرو البيضاء للطاقية
+      o.fillStyle = "#f8fafc";
+      o.beginPath();
+      o.roundRect(cx - 22 * s, rows * 0.30, 44 * s, 7.5 * s, 4 * s);
+      o.fill();
+
+      // كرة الطاقية البيضاء
+      o.fillStyle = "#ffffff";
+      o.beginPath();
+      o.arc(cx + 30 * s, rows * 0.20, 5.8 * s, 0, Math.PI * 2);
+      o.fill();
+
+      // تصغير للـ ASCII
+      const sample = document.createElement("canvas");
+      sample.width = cols;
+      sample.height = rows;
+      const sc = sample.getContext("2d");
+      sc.drawImage(off, 0, 0, cols, rows);
+      return sc.getImageData(0, 0, cols, rows).data;
+    }
+
+    function buildScene() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      stars = Array.from({ length: 90 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.2 + 0.35,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.8 + Math.random() * 1.6
+      }));
+
+      const cols = 82;
+      const rows = 54;
+      const data = drawSantaHighRes(cols, rows);
+
+      const cellW = Math.min((w * 0.86) / cols, 7.2);
+      const cellH = cellW * 1.02;
+      const offsetX = (w - cols * cellW) / 2;
+      const offsetY = (h - rows * cellH) / 2;
+
+      cells = [];
+      let lights = 0;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = (r * cols + c) * 4;
+          const R = data[idx];
+          const G = data[idx + 1];
+          const B = data[idx + 2];
+          const A = data[idx + 3];
+          if (A < 85) continue;
+
+          const lum = (0.299 * R + 0.587 * G + 0.114 * B) / 255;
+          const isRed = R > G + 45;
+          const charIdx = Math.min(RAMP.length - 1, Math.max(0, Math.floor(lum * (RAMP.length - 1))));
+          const ch = RAMP[charIdx];
+
+          const isLight = isRed && Math.random() < 0.018 && lights < 26;
+          if (isLight) lights++;
+
+          cells.push({
+            x: offsetX + c * cellW,
+            y: offsetY + r * cellH,
+            ch,
+            color: isLight ? LIGHT_COLORS[lights % LIGHT_COLORS.length] : `rgb(${R},${G},${B})`,
+            isLight,
+            order: (r / rows) * 1.9 + (c / cols) * 0.25,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+    }
+
+    function draw(now) {
+      const t = (now - startTime) / 1000;
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      for (const s of stars) {
+        const a = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const sway = Math.sin(t * 1.4) * 0.13;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(sway * 0.1);
+      ctx.translate(-cx, -cy);
+
+      const fontSize = Math.max(6.5, Math.min((w * 0.86) / 82, 7.6));
+      ctx.font = `700 ${fontSize}px ui-monospace, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      let visibleLights = 0;
+
+      for (const cell of cells) {
+        if (t < cell.order) continue;
+        const alpha = Math.min(1, (t - cell.order) * 3.5);
+        if (cell.isLight) {
+          visibleLights++;
+          const pulse = 0.55 + 0.45 * Math.sin(t * 4.8 + cell.phase);
+          ctx.shadowColor = cell.color;
+          ctx.shadowBlur = 8 * pulse;
+        } else {
+          ctx.shadowBlur = 0;
+        }
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = cell.color;
+        ctx.fillText(cell.ch, cell.x, cell.y);
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      ctx.restore();
+
+      metaEl.innerHTML =
+        `santa.ascii<br>` +
+        `sway ${sway >= 0 ? "+" : ""}${sway.toFixed(2)} rad &nbsp;&nbsp; lights ${visibleLights}<br>` +
+        `letters ${cells.length}`;
+
+      requestAnimationFrame(draw);
+    }
+
+    replayBtn.addEventListener("click", () => { startTime = performance.now(); });
+    window.addEventListener("resize", buildScene);
+    buildScene();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
